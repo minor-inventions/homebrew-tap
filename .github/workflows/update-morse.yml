@@ -1,4 +1,4 @@
-name: Update Morse cask
+name: Update Morse casks
 
 on:
   schedule:
@@ -17,24 +17,31 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        channel: [stable, beta]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-      - name: Update the pinned DMG
-        shell: bash
+        with:
+          ref: main
+      - run: python3 -m unittest discover -s scripts
+      - name: Refresh and verify the pin
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/minor-inventions/morse-releases/releases/latest > "$RUNNER_TEMP/morse-release.json"
-          ruby scripts/update-morse-cask.rb < "$RUNNER_TEMP/morse-release.json"
+          python3 scripts/update.py "${{ matrix.channel }}"
+          python3 scripts/update.py --check "${{ matrix.channel }}"
       - name: Publish the updated cask
-        shell: bash
         run: |
-          if git diff --quiet -- Casks/morse.rb; then
+          if git diff --quiet -- Casks; then
             exit 0
           fi
           ruby -c Casks/morse.rb
+          ruby -c Casks/morse@beta.rb
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- Casks/morse.rb
-          git commit -m "Update Morse cask"
+          git add -- Casks/morse.rb Casks/morse@beta.rb
+          git commit -m "Update Morse ${{ matrix.channel }} cask"
           git push origin HEAD:refs/heads/main
