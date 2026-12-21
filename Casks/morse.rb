@@ -8,6 +8,7 @@ cask "morse" do
   homepage "https://github.com/minor-inventions/morse-releases"
 
   auto_updates true
+  conflicts_with cask: "morse@beta"
   depends_on arch: :arm64
   depends_on macos: :sequoia
 
