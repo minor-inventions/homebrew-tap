@@ -1,6 +1,6 @@
 cask "morse@beta" do
-  version "0.4.1-beta.507"
-  sha256 "1248a9b7f4c00e19c670d0862fae84f5d5769b1dde9927e73682401ea86af65f"
+  version "0.4.1-beta.509"
+  sha256 "f46378bbe751f3817edea9d903e3bc30359a60195b4d5ebe5c80e412910024f9"
 
   url "https://github.com/minor-inventions/morse-releases/releases/download/v#{version}/Morse.dmg"
   name "Morse Beta"
